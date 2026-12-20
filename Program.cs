@@ -6,25 +6,25 @@ using System.Text.Json;
 // 統合イベントに変換し、必要な項目とイベントID・版数だけを
 // 安定した形式で送る。
 //
-// 送信側（SmartF）と受信側（出荷システム）を、
+// 送信側（生産管理システム）と受信側（出荷システム）を、
 // 名前空間で分けて1つのプログラムに収めたサンプルです。
 // ============================================================
 
-// ---------- 送信側：SmartF ----------
+// ---------- 送信側：生産管理システム ----------
 
 // 生産指示集約。完了すると内部用のドメインイベントを記録する。
-var order = new SmartF.ProductionOrder(
+var order = new Production.ProductionOrder(
     orderNo: "MO-2026-001",
     plannedQuantity: 120,
     completedQuantity: 118);
 
 // ユースケース：完了登録とOutboxへの記録を行う。
 // 実務では集約の保存とOutboxへの記録を同じトランザクションで行う。
-var outbox = new List<SmartF.OutboxMessage>();
-var useCase = new SmartF.CompleteProductionUseCase(outbox);
+var outbox = new List<Production.OutboxMessage>();
+var useCase = new Production.CompleteProductionUseCase(outbox);
 useCase.Execute(order);
 
-Console.WriteLine("== SmartF：生産完了を登録しました ==");
+Console.WriteLine("== 生産管理システム：生産完了を登録しました ==");
 Console.WriteLine($"製造番号: {order.OrderNo} / 状態: {order.Status}");
 Console.WriteLine();
 
@@ -63,9 +63,9 @@ Console.WriteLine(handler.ShipmentPlans.Count == 1
 
 return handler.ShipmentPlans.Count == 1 ? 0 : 1;
 
-namespace SmartF
+namespace Production
 {
-    // 内部用ドメインイベント。SmartFの都合で自由に変更してよい。
+    // 内部用ドメインイベント。生産管理システムの都合で自由に変更してよい。
     // PlannedQuantity のような内部情報も含む。
     public sealed record ProductionCompleted(
         string OrderNo,
